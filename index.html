@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505">
+<title>I Love You Nadoshe</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,56.25vh);height:min(100vh,177.78vw);max-width:100vw;max-height:100vh;object-fit:contain;background:#050505}.hint{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#777;font:11px system-ui;letter-spacing:.12em;opacity:.7;pointer-events:none}
+</style></head>
+<body><canvas id="scene" width="720" height="1280" aria-label="Animated lily and rose bouquet with a blue butterfly"></canvas><div class="hint">TAP TO PAUSE · DOUBLE TAP TO RESTART</div>
+<script>
+const c=document.getElementById('scene'),x=c.getContext('2d'),W=720,H=1280;let t=0,paused=false,last=0;
+const rand=(n)=>{let v=Math.sin(n*127.1+4)*43758.5453;return v-Math.floor(v)};
+function grad(a,b,col1,col2){let g=x.createLinearGradient(a,b[0],a,b[1]);g.addColorStop(0,col1);g.addColorStop(1,col2);return g}
+function petal(cx,cy,ang,len,w,phase=0){x.save();x.translate(cx,cy);x.rotate(ang);let sway=Math.sin(t*.7+phase)*.025;x.rotate(sway);let g=x.createLinearGradient(0,-len,0,0);g.addColorStop(0,'#fff7fb');g.addColorStop(.48,'#f9b2d0');g.addColorStop(.82,'#e83d87');g.addColorStop(1,'#7e123e');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-w*.22,-len*.34,-w*.95,-len*.78,0,-len);x.bezierCurveTo(w*.95,-len*.78,w*.22,-len*.34,0,0);x.fill();x.strokeStyle='rgba(255,235,245,.42)';x.lineWidth=1.5;x.beginPath();x.moveTo(0,-5);x.quadraticCurveTo(w*.05,-len*.5,0,-len*.92);x.stroke();for(let i=0;i<12;i++){let yy=-len*(.3+rand(i+phase*20)*.5),xx=(rand(i*3+phase*12)-.5)*w*.75;x.fillStyle='rgba(116,0,45,.65)';x.beginPath();x.ellipse(xx,yy,2.2,3.5,-.2,0,Math.PI*2);x.fill()}x.restore()}
+function lily(cx,cy,s,rot,phase){x.save();x.translate(cx,cy);x.rotate(rot+Math.sin(t*.45+phase)*.025);x.scale(s,s);for(let i=0;i<6;i++)petal(0,0,i*Math.PI/3,210,i%2?92:112,phase+i);for(let i=0;i<6;i++){let a=i*Math.PI/3;x.strokeStyle='#d7d7a1';x.lineWidth=5;x.beginPath();x.moveTo(0,-5);x.quadraticCurveTo(Math.cos(a)*48,-90,Math.cos(a)*82,-135);x.stroke();x.fillStyle='#a64b19';x.beginPath();x.ellipse(Math.cos(a)*82,-135,10,20,a,0,Math.PI*2);x.fill()}x.fillStyle='#c7d65b';x.beginPath();x.arc(0,-12,12,0,7);x.fill();x.restore()}
+function rose(cx,cy,s,phase){x.save();x.translate(cx,cy);x.scale(s,s);for(let k=0;k<5;k++){let a=k*1.25+phase*.1;x.save();x.rotate(a);let g=x.createLinearGradient(0,-80,0,5);g.addColorStop(0,'#f9c5bb');g.addColorStop(.55,'#e9858d');g.addColorStop(1,'#7e263d');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-65,-25,-65,-95,0,-112);x.bezierCurveTo(65,-95,65,-25,0,0);x.fill();x.restore()}x.restore()}
+function leaf(x0,y0,a,s){x.save();x.translate(x0,y0);x.rotate(a);x.scale(s,s);let g=x.createLinearGradient(0,-70,0,10);g.addColorStop(0,'#91b76b');g.addColorStop(1,'#102f20');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-70,-25,-70,-95,0,-125);x.bezierCurveTo(70,-95,70,-25,0,0);x.fill();x.strokeStyle='rgba(205,235,160,.5)';x.beginPath();x.moveTo(0,0);x.lineTo(0,-115);x.stroke();x.restore()}
+function butterfly(px,py){x.save();x.translate(px,py);x.rotate(Math.sin(t*2)*.12);let flap=Math.sin(t*11)*.55;x.fillStyle='#1768d9';x.strokeStyle='#a6eaff';x.lineWidth=3;for(let side of [-1,1]){x.save();x.scale(side,1);x.rotate(flap);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(18,-65,75,-95,82,-45);x.bezierCurveTo(85,-15,38,4,0,8);x.fill();x.stroke();x.beginPath();x.moveTo(0,5);x.bezierCurveTo(20,15,50,55,22,65);x.bezierCurveTo(2,60,-5,30,0,5);x.fill();x.stroke();x.restore()}x.fillStyle='#d9f5ff';x.fillRect(-3,-10,6,28);x.restore()}
+function draw(now){if(!paused)t+=Math.min((now-last)/1000||0,.05);last=now;x.fillStyle='#050505';x.fillRect(0,0,W,H);
+// subtle intro particles
+let bloom=Math.min(1,Math.max(0,(t-1.2)/3));for(let i=0;i<130;i++){let a=i*2.4+t*.22,r=80+rand(i)*470*(.3+bloom);let px=360+Math.cos(a)*r,py=650+Math.sin(a)*r*.8;x.fillStyle=`rgba(130,205,255,${.12*(1-bloom*.4)})`;x.beginPath();x.arc(px,py,1.5+rand(i+2)*2,0,7);x.fill()}
+// stems and leaves
+x.lineCap='round';for(let i=0;i<11;i++){let bx=360+(i-5)*28,ex=360+(i-5)*49,ey=1120-(i%4)*28;x.strokeStyle='#294d2b';x.lineWidth=8;x.beginPath();x.moveTo(bx,650);x.quadraticCurveTo(ex-40,900,ex,ey);x.stroke();leaf(ex-25,900+(i%3)*35,(i%2?-.8:.8),.7+(i%3)*.1)}
+// wrapping paper
+x.fillStyle='#a94e6a';x.beginPath();x.moveTo(170,760);x.quadraticCurveTo(360,850,550,760);x.lineTo(470,1160);x.quadraticCurveTo(360,1210,250,1160);x.closePath();x.fill();x.fillStyle='#e9a8b7';x.beginPath();x.moveTo(205,785);x.quadraticCurveTo(360,865,515,785);x.lineTo(450,1135);x.quadraticCurveTo(360,1175,270,1135);x.closePath();x.fill();
+// flowers
+rose(250,650,.75,1);rose(475,650,.78,2);rose(360,740,.65,3);lily(360,430,1.05,-.1,1);lily(190,520,.78,-.65,2);lily(535,520,.78,.65,3);lily(275,330,.62,-.5,4);lily(455,330,.62,.5,5);
+// ribbon
+x.strokeStyle='#f8d8d5';x.lineWidth=17;x.beginPath();x.moveTo(300,960);x.bezierCurveTo(180,900,190,1060,310,1030);x.bezierCurveTo(360,1000,340,970,360,1000);x.bezierCurveTo(420,900,530,950,410,1040);x.stroke();
+// butterfly flight
+let bx=360+Math.sin(t*.55)*245,by=340+Math.cos(t*.7)*185;butterfly(bx,by);
+// soft vignette
+let v=x.createRadialGradient(360,610,240,360,610,760);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.72)');x.fillStyle=v;x.fillRect(0,0,W,H);
+x.textAlign='center';x.fillStyle='rgba(220,220,220,.85)';x.font='bold 25px monospace';x.fillText('I Love You Nadoshe',360,1225);x.fillStyle='rgba(130,130,130,.65)';x.font='13px monospace';x.fillText(`bloom ${Math.round(bloom*100)}%   ·   forever`,360,1250);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);c.addEventListener('click',()=>paused=!paused);c.addEventListener('dblclick',()=>{t=0;paused=false});
+</script></body></html>
